@@ -42,6 +42,7 @@ iOS 模拟器可直接访问宿主机的 `localhost`；原生模拟器包使用�
 - **Android**：在 `apps/app` 执行 `pnpm exec expo prebuild --platform android --no-install`，到生成的 `android` 目录执行 `./gradlew assembleRelease`。回仓库根目录，用 `bash scripts/sign-apk.sh apps/app/android/app/build/outputs/apk/release/app-release.apk /绝对路径/wanwu-talk-release.apk` 签名。脚本首次生成本地测试密钥，默认存于 `~/.wanwu-android-signing`；升级同一安装需保留同一密钥。
 - **GitHub Actions**：手动运行「构建 Android APK」，完成后下载 `wanwu-talk-apk` artifact。临时 runner 每次生成测试密钥，跨次构建可能需先卸载旧包，卸载会删除图鉴。
 - **iOS**：`pnpm exec expo prebuild --platform ios --no-install`，在生成的 `ios` 目录执行 `pod install`，然后从 `apps/app` 运行 `xcodebuild -workspace ios/app.xcworkspace -scheme app -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build` 生成模拟器 `.app`。改用 `-sdk iphoneos -destination 'generic/platform=iOS'` 构建设备版，用 `Payload/*.app` 目录压缩成未签名 IPA；未签名 IPA 不能安装到 iPhone，真机分发须通过 Apple 签名及相应分发渠道。
+- **iPhone 真机测试**：用免费的 Apple 账号在 Mac 上通过 Xcode 签名安装，见 [iOS 真机测试指南](docs/ios-device-testing.md)。
 
 ---
 
