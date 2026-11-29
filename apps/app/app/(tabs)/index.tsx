@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { ArrowRight, Camera, Image as Album, Settings } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pickPhoto, useObservations } from '../../src/data';
@@ -14,11 +14,12 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const gutter = useGutter();
   const router = useRouter();
+  const focused = useIsFocused();
   const { items, error, loading, retry } = useObservations('', undefined, false, 1);
   const recent = items[0];
   const open = (id: string) => router.push({ pathname: '/objects/[id]', params: { id } });
   return <ScrollView style={{ backgroundColor: colors.background }}>
-    <StatusBar style="light" />
+    {focused && <StatusBar style="light" />}
     <View style={{ minHeight: height * layout.homeHeroPreferredHeightRatio, justifyContent: 'flex-end', backgroundColor: colors.mediaControlBackground }}>
       <Photo asset={hero} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.mediaControlBackground, opacity: 0.35 }]} />

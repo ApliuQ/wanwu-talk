@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Alert, Clipboard, Linking, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
-import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { usePreventRemove } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import { layout, spacing, useTheme } from '../../src/theme';
 export default function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const focused = useIsFocused();
   const navigation = useNavigation();
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
@@ -62,7 +63,7 @@ export default function Detail() {
     return null;
   };
   return <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ paddingBottom: inset.bottom + layout.readerBottomGap }}>
-    <StatusBar style="light" />
+    {focused && <StatusBar style="light" />}
     <Pressable accessibilityRole="button" accessibilityLabel="查看完整原图" onPress={() => setPopup('photo')}>
       <Photo uri={image} style={{ height: mediaHeight }} />
     </Pressable>

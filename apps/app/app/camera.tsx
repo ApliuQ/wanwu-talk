@@ -70,7 +70,7 @@ export default function Camera() {
   </Pressable>;
 
   return <View style={{ flex: 1, backgroundColor: colors.mediaControlBackground, justifyContent: 'center' }}>
-    <StatusBar style="light" />
+    {focused && <StatusBar style="light" />}
     {visible && <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" mode="picture" flash={flash} onCameraReady={() => setReady(true)} onMountError={() => setFailure(true)} />}
     <MediaBar><IconAction label="关闭相机" icon={X} media onPress={() => router.back()} />
       {visible && ready && <IconAction label={flash === 'off' ? '闪光灯关闭' : flash === 'auto' ? '闪光灯自动' : '闪光灯开启'}

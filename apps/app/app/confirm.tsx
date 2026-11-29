@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { usePreventRemove } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { feedback, spacing, useTheme } from '../src/theme';
 export default function Confirm() {
   const { draftId } = useLocalSearchParams<{ draftId: string }>();
   const router = useRouter();
+  const focused = useIsFocused();
   const session = useSession();
   const { colors } = useTheme();
   const gutter = useGutter();
@@ -60,7 +61,7 @@ export default function Confirm() {
     void pickPhoto().then((id) => { if (id) router.setParams({ draftId: id }); });
   };
   return <View style={{ flex: 1, backgroundColor: colors.mediaControlBackground }}>
-    <StatusBar style="light" />
+    {focused && <StatusBar style="light" />}
     <MediaBar><Back media /></MediaBar>
     {draft ? <>
       <View style={{ flex: 1, paddingTop: insets.top + 60 }}>
