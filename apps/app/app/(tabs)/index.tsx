@@ -6,10 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pickPhoto, useObservations } from '../../src/data';
 import { Action, IconAction, MediaBar, ObservationRow, Photo, Txt, row, useGutter } from '../../src/ui';
 import { layout, spacing, useTheme } from '../../src/theme';
+import { useHeroStatusBar } from '../../src/hero-status-bar';
 import hero from '../../assets/hero.jpg';
 
 export default function Home() {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
+  const statusBar = useHeroStatusBar(mode);
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const gutter = useGutter();
@@ -18,9 +20,9 @@ export default function Home() {
   const { items, error, loading, retry } = useObservations('', undefined, false, 1);
   const recent = items[0];
   const open = (id: string) => router.push({ pathname: '/objects/[id]', params: { id } });
-  return <ScrollView style={{ backgroundColor: colors.background }}>
-    {focused && <StatusBar style="light" />}
-    <View style={{ minHeight: height * layout.homeHeroPreferredHeightRatio, justifyContent: 'flex-end', backgroundColor: colors.mediaControlBackground }}>
+  return <ScrollView style={{ backgroundColor: colors.background }} onScroll={statusBar.onScroll} scrollEventThrottle={16}>
+    {focused && <StatusBar style={statusBar.style} />}
+    <View onLayout={statusBar.onHeroLayout} style={{ minHeight: height * layout.homeHeroPreferredHeightRatio, justifyContent: 'flex-end', backgroundColor: colors.mediaControlBackground }}>
       <Photo asset={hero} style={StyleSheet.absoluteFill} />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.mediaControlBackground, opacity: 0.35 }]} />
       <MediaBar><Txt role="bodyStrong" color={colors.onMedia} style={{ backgroundColor: colors.mediaScrim }}>万物识别</Txt>

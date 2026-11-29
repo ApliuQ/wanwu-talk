@@ -11,13 +11,15 @@ import type { Observation } from '../../src/storage/repository';
 import { mediaUri } from '../../src/media';
 import { Action, Back, Favorite, MediaBar, Page, Photo, Sheet, Txt, row, useGutter } from '../../src/ui';
 import { layout, spacing, useTheme } from '../../src/theme';
+import { useHeroStatusBar } from '../../src/hero-status-bar';
 
 export default function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const focused = useIsFocused();
   const navigation = useNavigation();
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
+  const statusBar = useHeroStatusBar(mode);
   const { width, height } = useWindowDimensions();
   const inset = useSafeAreaInsets();
   const gutter = useGutter();
@@ -62,9 +64,10 @@ export default function Detail() {
     if (status === 'unavailable') return <Txt color={colors.textMuted}>{section === 'namingOrigin' ? '暂无可靠命名资料' : '暂无可靠资料'}</Txt>;
     return null;
   };
-  return <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ paddingBottom: inset.bottom + layout.readerBottomGap }}>
-    {focused && <StatusBar style="light" />}
-    <Pressable accessibilityRole="button" accessibilityLabel="查看完整原图" onPress={() => setPopup('photo')}>
+  return <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={{ paddingBottom: inset.bottom + layout.readerBottomGap }}
+    onScroll={statusBar.onScroll} scrollEventThrottle={16}>
+    {focused && <StatusBar style={statusBar.style} />}
+    <Pressable accessibilityRole="button" accessibilityLabel="查看完整原图" onPress={() => setPopup('photo')} onLayout={statusBar.onHeroLayout}>
       <Photo uri={image} style={{ height: mediaHeight }} />
     </Pressable>
     <MediaBar><Back media /><Favorite item={item} media /></MediaBar>
