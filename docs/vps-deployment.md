@@ -2,6 +2,8 @@
 
 轻量后端代理（`apps/api`，Hono + `@hono/node-server`）运行在自建 Ubuntu VPS，由 Nginx 提供 HTTPS 终止与反向代理，由 `systemd` 守护常驻运行。
 
+使用 Node 24 和 pnpm 12.8.1。在仓库根目录执行 `pnpm install --frozen-lockfile` 和 `pnpm --filter @wanwu/api build`，将生成的 `apps/api/dist/index.js` 与 `apps/api/package.json` 分别放在 `/opt/wanwu-api/dist/index.js` 和 `/opt/wanwu-api/package.json`。从 `apps/api/.env.example` 创建下述环境文件，设置实际模型和密钥并限制文件读取权限。服务只监听环回地址，由 Nginx 覆盖 `X-Real-IP`；不要将 Node 监听端口暴露给客户端。
+
 ---
 
 ## 1. 环境变量（`/opt/wanwu-api/.env`，严禁提交仓库）
@@ -13,16 +15,17 @@ NODE_ENV=production
 
 # 上游大模型配置（默认 DeepSeek 官方，也可切换为自定义 OpenAI 兼容地址）
 UPSTREAM_BASE_URL=https://api.deepseek.com/v1
-UPSTREAM_API_KEY=sk-xxxxxxxxxxxxxxxx
-VISION_MODEL=deepseek-chat
+UPSTREAM_API_KEY=
+VISION_MODEL=deepseek-flash
 
 # 安全与限流
-SERVER_SALT=replace-with-random-32-bytes-hex
 MAX_IMAGE_BYTES=5242880
 UPSTREAM_TIMEOUT_MS=30000
 RATE_LIMIT_DEVICE_DAILY=30
 RATE_LIMIT_IP_PER_MINUTE=10
 ```
+
+启动后用 `curl -f https://你的域名/api/v1/health` 验证 HTTPS 代理。客户端打包时用 `EXPO_PUBLIC_API_BASE_URL=https://你的域名`，前端不需要上游密钥。替代上游必须支持 OpenAI 兼容 Chat Completions、图片 data URL 输入和 JSON 输出。当前限流计数在进程内，不记录照片、识别文本或用量日志；重启会清空计数。
 
 ---
 

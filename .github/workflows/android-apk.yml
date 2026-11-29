@@ -1,0 +1,42 @@
+name: 构建 Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 识别代理的 HTTPS 基础地址（留空时使用仓库变量 EXPO_PUBLIC_API_BASE_URL）
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_API_BASE_URL: ${{ inputs.api_base_url || vars.EXPO_PUBLIC_API_BASE_URL }}
+      EXPO_PUBLIC_PRIVACY_POLICY_URL: ${{ vars.EXPO_PUBLIC_PRIVACY_POLICY_URL }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm install --global pnpm@12.8.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck && pnpm lint && pnpm test
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
+      - working-directory: apps/app
+        run: pnpm exec expo prebuild --platform android --no-install
+      - working-directory: apps/app/android
+        run: ./gradlew assembleRelease --no-daemon
+      - run: bash scripts/sign-apk.sh apps/app/android/app/build/outputs/apk/release/app-release.apk artifacts/wanwu-talk-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wanwu-talk-apk
+          path: artifacts/wanwu-talk-release.apk
+          if-no-files-found: error

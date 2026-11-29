@@ -74,7 +74,14 @@
   "namingOrigin": {
     "chineseOrigin": "成熟叶片叶脉裂纹形似龟甲、茎干有节如竹，故常见中文名作「龟背竹」。",
     "scientificOrigin": "属名 Monstera 词源尚无定论（常见解释与拉丁语“奇异/特殊”相关，指其奇特叶形）；种加词 deliciosa 意为“美味的”，源于其完全成熟的果序可食用（未熟部分含草酸钙不可生食）。",
-    "sources": ["中国植物志（FRPS）", "Kew Plants of the World Online"],
+    "sources": [{
+      "institution": "University of Oxford",
+      "title": "Plants 400 — Monstera deliciosa",
+      "url": "https://herbaria.plants.ox.ac.uk/bol/plants400/Profiles/MN/Monstera",
+      "claim": "种加词 deliciosa 意为「美味的」，指果实。",
+      "checkedAt": null,
+      "uncertainty": null
+    }],
     "certainty": "documented"
   },
   "traits": [
@@ -83,13 +90,16 @@
     { "label": "观察", "value": "节间常生出粗壮气生根，用于攀附支撑物并吸收空气湿度。" }
   ],
   "extraNote": "汁液含草酸钙针晶，接触皮肤可能引起轻微刺激，养宠家庭需防误食。",
-  "safetyNotice": null
+  "safetyNotice": null,
+  "sections": { "summary": "ready", "namingOrigin": "partial", "traits": "ready" }
 }
 ```
 
 > **Prompt 硬约束**：
 > 1. `namingOrigin.certainty` 分为 `documented`（有常见词源/形态依据）、`folklore`（民间俗称说法）、`unknown`（暂无明确考据）。资料不可靠时必须诚实注明“尚无定论 / 暂无可靠命名考据”，**严禁编造文献出处或历史典故**。
 > 2. 涉及野生菌类、野生植物果实、食物/药材等品类时，`safetyNotice` 强制返回 `"不能仅凭照片判断能否食用，请勿直接采食或作为医疗依据。"`。
+
+若有多个候选或低可信身份，识别流在身份后结束，客户端先让用户确认再请求简介。仅保留符合快照格式的来源，不补造缺失出处；代理未实际核对链接时 `checkedAt` 为 `null`。资料分区区分未知／不可用和错误／中断。
 
 ---
 
@@ -108,6 +118,7 @@
 }
 ```
 - **Response (`200 OK`)**：返回与 `event: profile` 完全一致的 JSON 对象。
+- 可选 `broad: true` 指定只生成大类资料，或传 `section: "summary" | "namingOrigin" | "traits"` 重试单一区，客户端只更新目标分区。
 
 ---
 
